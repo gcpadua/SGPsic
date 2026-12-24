@@ -91,8 +91,32 @@ async function handleGoogleLogin() {
       </div>
       <h1>Bem-vindo ao SGPsic</h1>
       <p class="greeting">
-        Gestão clínica local-first para psicologia. Digite seu nome profissional para começar.
+        Gestão de consultório de psicologia <strong>grátis para sempre</strong> e de
+        <strong>código livre</strong>. Digite seu nome profissional para começar.
       </p>
+      <ul class="welcome-highlights">
+        <li>
+          <span class="material-symbols-outlined">shield_person</span>
+          <span>
+            <strong>Seus dados ficam só nas suas mãos:</strong> tudo é salvo no seu dispositivo, sem
+            acesso de terceiros.
+          </span>
+        </li>
+        <li>
+          <span class="material-symbols-outlined">cloud_sync</span>
+          <span>
+            <strong>Backup opcional no Google Drive:</strong> sincronize sua agenda e prontuários
+            entre dispositivos na sua própria conta.
+          </span>
+        </li>
+        <li>
+          <span class="material-symbols-outlined">lock</span>
+          <span>
+            <strong>Criptografia opcional:</strong> proteja o banco de dados com senha ou
+            desbloqueio pela sua conta Google.
+          </span>
+        </li>
+      </ul>
       <form style="display: grid; gap: 12px; text-align: left" @submit.prevent="start">
         <label>
           Seu nome profissional

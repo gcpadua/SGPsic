@@ -411,7 +411,7 @@ button {
 }
 
 .welcome-card {
-  width: min(460px, 100%);
+  width: min(520px, 100%);
   background: var(--md-sys-color-surface);
   border: 1px solid var(--md-sys-color-outline-variant);
   border-radius: var(--md-sys-shape-corner-2xl);
@@ -421,6 +421,39 @@ button {
   gap: 16px;
   box-shadow: var(--md-sys-elevation-2);
   text-align: center;
+}
+
+.welcome-highlights {
+  list-style: none;
+  margin: 0;
+  padding: 14px 16px;
+  background: var(--md-sys-color-surface-container-low);
+  border: 1px solid var(--md-sys-color-surface-container-high);
+  border-radius: var(--md-sys-shape-corner-lg);
+  display: grid;
+  gap: 10px;
+  text-align: left;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.welcome-highlights li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.welcome-highlights .material-symbols-outlined {
+  font-size: 19px;
+  color: var(--md-sys-color-primary);
+  margin-top: 1px;
+  flex-shrink: 0;
+}
+
+.welcome-highlights strong {
+  color: var(--md-sys-color-on-surface);
+  font-weight: 600;
 }
 
 .welcome-hero-icon {
