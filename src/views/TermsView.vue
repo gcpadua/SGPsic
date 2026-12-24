@@ -104,7 +104,7 @@ const contactEmail = APP_ENV.contactEmail
       <section class="settings-card">
         <div class="card-section-header">
           <span class="material-symbols-outlined">mail</span>
-          <h3>Contato</h3>
+          <h3>Contato e Código-Fonte</h3>
         </div>
         <p v-if="contactEmail">
           Para dúvidas técnicas, suporte ou questões relacionadas à privacidade e aos Termos de Serviço,
@@ -113,6 +113,24 @@ const contactEmail = APP_ENV.contactEmail
         <p v-else>
           Para dúvidas técnicas, suporte ou questões relacionadas à privacidade e aos Termos de Serviço,
           entre em contato com o administrador responsável por esta instância.
+        </p>
+        <p>
+          O código-fonte aberto do projeto está disponível no
+          <a
+            href="https://github.com/gcpadua/SGPsic"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            repositório oficial no GitHub
+          </a>.
+          Para reportar bugs, sugerir melhorias ou contribuir, abra uma issue em
+          <a
+            href="https://github.com/gcpadua/SGPsic/issues"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            github.com/gcpadua/SGPsic/issues
+          </a>.
         </p>
       </section>
     </div>
