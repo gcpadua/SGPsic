@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
+import AppUpdateBanner from './components/AppUpdateBanner.vue'
 import DriveSyncOverlay from './components/DriveSyncOverlay.vue'
 import SecurityOnboardingModal from './components/SecurityOnboardingModal.vue'
 import MainLayout from './layouts/MainLayout.vue'
@@ -21,4 +22,5 @@ const useMainLayout = computed(() => {
   <RouterView v-else :key="databaseVersion" />
   <DriveSyncOverlay />
   <SecurityOnboardingModal />
+  <AppUpdateBanner />
 </template>

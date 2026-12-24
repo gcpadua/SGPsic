@@ -38,7 +38,12 @@ function buildSitemapXml(siteUrl) {
 `
 }
 
-function sgpsicEnvPlugin({ googleSiteVerification, siteUrl }) {
+function sgpsicEnvPlugin({ googleSiteVerification, siteUrl, buildVersion, builtAt }) {
+  const versionPayload = JSON.stringify({
+    version: buildVersion,
+    builtAt,
+  })
+
   return {
     name: 'sgpsic-env-injection',
     transformIndexHtml() {
@@ -80,14 +85,21 @@ function sgpsicEnvPlugin({ googleSiteVerification, siteUrl }) {
     },
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
-        if (req.url === '/robots.txt') {
+        const pathname = (req.url || '').split('?')[0]
+        if (pathname === '/robots.txt') {
           res.setHeader('Content-Type', 'text/plain; charset=utf-8')
           res.end(buildRobotsTxt(siteUrl))
           return
         }
-        if (req.url === '/sitemap.xml' && siteUrl) {
+        if (pathname === '/sitemap.xml' && siteUrl) {
           res.setHeader('Content-Type', 'application/xml; charset=utf-8')
           res.end(buildSitemapXml(siteUrl))
+          return
+        }
+        if (pathname === '/version.json') {
+          res.setHeader('Content-Type', 'application/json; charset=utf-8')
+          res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate')
+          res.end(versionPayload)
           return
         }
         next()
@@ -98,6 +110,12 @@ function sgpsicEnvPlugin({ googleSiteVerification, siteUrl }) {
         type: 'asset',
         fileName: 'robots.txt',
         source: buildRobotsTxt(siteUrl),
+      })
+
+      this.emitFile({
+        type: 'asset',
+        fileName: 'version.json',
+        source: `${versionPayload}\n`,
       })
 
       if (siteUrl) {
@@ -137,12 +155,20 @@ export default defineConfig(({ mode }) => {
     getEnv('VITE_GITHUB_ISSUES_URL', 'GITHUB_ISSUES_URL') ||
     (githubRepoUrl ? `${githubRepoUrl}/issues` : '')
 
+  const builtAt = new Date().toISOString()
+  const commitPrefix = String(process.env.CF_PAGES_COMMIT_SHA || mode || 'local')
+    .trim()
+    .slice(0, 8)
+  const buildVersion = `${commitPrefix}-${Date.now()}`
+
   return {
     plugins: [
       vue(),
       sgpsicEnvPlugin({
         googleSiteVerification,
         siteUrl,
+        buildVersion,
+        builtAt,
       }),
     ],
     define: {
@@ -153,6 +179,7 @@ export default defineConfig(({ mode }) => {
         feedbackFormUrl,
         githubRepoUrl,
         githubIssuesUrl,
+        buildVersion,
       }),
     },
   }

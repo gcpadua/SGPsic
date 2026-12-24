@@ -25,4 +25,5 @@ export const APP_ENV = {
   ).trim(),
   githubRepoUrl,
   githubIssuesUrl,
+  buildVersion: String(injectedEnv.buildVersion || '').trim(),
 }
