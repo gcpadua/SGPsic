@@ -2,6 +2,8 @@
 
 **SGPsic** is a serverless, **Local-First**, offline-capable Single Page Application (SPA) designed for psychology clinic management. All clinical, patient, scheduling, and financial data is processed and stored locally in the user's browser using SQLite compiled to WebAssembly (`sql.js`) persisted in `IndexedDB`, with optional automatic cloud backup and multi-device synchronization via the user's personal Google Drive.
 
+**Live App:** [https://sgpsic.pages.dev/](https://sgpsic.pages.dev/)
+
 ---
 
 ## Main Features
