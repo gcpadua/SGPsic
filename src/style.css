@@ -456,6 +456,152 @@ button {
   font-weight: 600;
 }
 
+/* Security Onboarding 2-Step Modal */
+.onboarding-modal-card {
+  width: min(620px, 100%);
+}
+
+.onboarding-stepper {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.onboarding-step-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-surface-container);
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.onboarding-step-pill.active {
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+  font-weight: 600;
+}
+
+.onboarding-step-pill.completed {
+  background: var(--md-sys-color-tertiary-container);
+  color: var(--md-sys-color-on-tertiary-container);
+}
+
+.onboarding-step-num {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.08);
+  display: inline-grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.onboarding-step-divider {
+  flex: 1;
+  min-width: 16px;
+  height: 2px;
+  background: var(--md-sys-color-outline-variant);
+  border-radius: 2px;
+}
+
+.onboarding-reasons-list {
+  list-style: none;
+  margin: 0;
+  padding: 14px 16px;
+  background: var(--md-sys-color-surface-container-low);
+  border: 1px solid var(--md-sys-color-surface-container-high);
+  border-radius: var(--md-sys-shape-corner-lg);
+  display: grid;
+  gap: 10px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.onboarding-reasons-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.onboarding-reasons-list .material-symbols-outlined {
+  font-size: 20px;
+  color: var(--md-sys-color-primary);
+  margin-top: 1px;
+  flex-shrink: 0;
+}
+
+.onboarding-reasons-list strong {
+  color: var(--md-sys-color-on-surface);
+  font-weight: 600;
+}
+
+.onboarding-form {
+  display: grid;
+  gap: 12px;
+}
+
+.onboarding-drive-action {
+  display: flex;
+  justify-content: flex-start;
+  padding: 4px 0;
+}
+
+.onboarding-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: var(--md-sys-shape-corner-md);
+  background: var(--md-sys-color-surface-container);
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 13px;
+}
+
+.onboarding-footnote {
+  font-size: 12px;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.modal-footer.onboarding-footer {
+  justify-content: space-between;
+}
+
+/* Unlock Screen Option Grouping */
+.unlock-google-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.unlock-option-hint {
+  font-size: 12px;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.unlock-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.unlock-divider::before,
+.unlock-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--md-sys-color-outline-variant);
+}
+
 .welcome-hero-icon {
   width: 64px;
   height: 64px;

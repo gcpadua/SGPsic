@@ -18,6 +18,7 @@ const DB_STORAGE_KEY = 'sgpsic-lite-db'
 const PSYCHOLOGIST_KEY = 'psychologist_name'
 const DEFAULT_SESSION_VALUE_KEY = 'default_session_value'
 const LAYOUT_MODE_KEY = 'layout_mode'
+const SECURITY_ONBOARDING_KEY = 'security_onboarding_completed'
 
 let SQL
 let db
@@ -30,6 +31,9 @@ let activeKeySlots = {
 export const psychologistName = ref(localStorage.getItem(PSYCHOLOGIST_KEY) || '')
 export const defaultSessionValue = ref(localStorage.getItem(DEFAULT_SESSION_VALUE_KEY) || '')
 export const layoutMode = ref(localStorage.getItem(LAYOUT_MODE_KEY) || 'auto')
+export const hasCompletedSecurityOnboarding = ref(
+  localStorage.getItem(SECURITY_ONBOARDING_KEY) === '1'
+)
 export const databaseVersion = ref(0)
 
 export const isDatabaseEncrypted = ref(false)
@@ -80,6 +84,16 @@ export function setLayoutMode(mode) {
   const normalized = validModes.includes(mode) ? mode : 'auto'
   layoutMode.value = normalized
   localStorage.setItem(LAYOUT_MODE_KEY, normalized)
+}
+
+export function setSecurityOnboardingCompleted(completed) {
+  const normalized = Boolean(completed)
+  hasCompletedSecurityOnboarding.value = normalized
+  if (normalized) {
+    localStorage.setItem(SECURITY_ONBOARDING_KEY, '1')
+  } else {
+    localStorage.removeItem(SECURITY_ONBOARDING_KEY)
+  }
 }
 
 const schema = `
@@ -180,7 +194,7 @@ function summarizeSqlInstance(instance) {
 function serializeSqlInstanceFingerprintPayload(instance) {
   const settingsRows = queryAllFromInstance(
     instance,
-    "SELECT key, value FROM settings WHERE key <> 'db_updated_at' ORDER BY key"
+    "SELECT key, value FROM settings WHERE key NOT IN ('db_updated_at', 'security_onboarding_completed') ORDER BY key"
   )
   const patientsRows = queryAllFromInstance(instance, 'SELECT * FROM patients ORDER BY id')
   const appointmentsRows = queryAllFromInstance(instance, 'SELECT * FROM appointments ORDER BY id')
@@ -222,6 +236,16 @@ function syncSettingsBetweenLocalAndDb(instance) {
   } else if (localLayoutMode && storedLayoutMode !== localLayoutMode) {
     setLayoutMode(localLayoutMode)
     writeSettingToInstance(instance, LAYOUT_MODE_KEY, localLayoutMode)
+    shouldSave = true
+  }
+
+  const storedOnboarding = readSettingFromInstance(instance, SECURITY_ONBOARDING_KEY)
+  const localOnboarding = localStorage.getItem(SECURITY_ONBOARDING_KEY) || ''
+  if (storedOnboarding === '1' && localOnboarding !== '1') {
+    setSecurityOnboardingCompleted(true)
+  } else if (localOnboarding === '1' && storedOnboarding !== '1') {
+    setSecurityOnboardingCompleted(true)
+    writeSettingToInstance(instance, SECURITY_ONBOARDING_KEY, '1')
     shouldSave = true
   }
 
@@ -388,6 +412,10 @@ export async function unlockDatabaseWithPassword(password) {
   if (restoredLayoutMode) {
     setLayoutMode(restoredLayoutMode)
   }
+  const restoredOnboarding = readSettingFromInstance(db, SECURITY_ONBOARDING_KEY)
+  if (restoredOnboarding === '1') {
+    setSecurityOnboardingCompleted(true)
+  }
 
   const googleIdentity = getCurrentGoogleIdentity()
   if (googleIdentity.hasValidToken && googleIdentity.userId && !activeKeySlots.googleSlot) {
@@ -448,6 +476,10 @@ export async function unlockDatabaseWithGoogleIdentity(googleUserId, googleEmail
   const restoredLayoutMode = readSettingFromInstance(db, LAYOUT_MODE_KEY)
   if (restoredLayoutMode) {
     setLayoutMode(restoredLayoutMode)
+  }
+  const restoredOnboarding = readSettingFromInstance(db, SECURITY_ONBOARDING_KEY)
+  if (restoredOnboarding === '1') {
+    setSecurityOnboardingCompleted(true)
   }
 
   databaseVersion.value += 1
@@ -569,6 +601,14 @@ export async function saveLayoutModeToDb(mode) {
   await saveDatabase()
 }
 
+export async function markSecurityOnboardingCompleted() {
+  setSecurityOnboardingCompleted(true)
+  const instance = await loadDatabase()
+  if (!instance) return
+  writeSettingToInstance(instance, SECURITY_ONBOARDING_KEY, '1')
+  await saveDatabase({ skipDriveSync: true })
+}
+
 export async function saveDatabase(options = {}) {
   const instance = await loadDatabase()
   if (!instance) return null
@@ -600,6 +640,9 @@ export async function exportDatabaseBinary() {
   }
   const currentLayoutMode = localStorage.getItem(LAYOUT_MODE_KEY) || layoutMode.value || 'auto'
   writeSettingToInstance(instance, LAYOUT_MODE_KEY, currentLayoutMode)
+  if (localStorage.getItem(SECURITY_ONBOARDING_KEY) === '1' || hasCompletedSecurityOnboarding.value) {
+    writeSettingToInstance(instance, SECURITY_ONBOARDING_KEY, '1')
+  }
   return persistToIndexedDb(instance)
 }
 
@@ -667,6 +710,10 @@ export async function restoreDatabaseBinary(binary, options = {}) {
       if (restoredLayoutMode) {
         setLayoutMode(restoredLayoutMode)
       }
+      const restoredOnboarding = readSettingFromInstance(db, SECURITY_ONBOARDING_KEY)
+      if (restoredOnboarding === '1') {
+        setSecurityOnboardingCompleted(true)
+      }
 
       const savedBinary = await persistToIndexedDb(db)
       databaseVersion.value += 1
@@ -725,6 +772,10 @@ export async function restoreDatabaseBinary(binary, options = {}) {
   const restoredLayoutMode = readSettingFromInstance(db, LAYOUT_MODE_KEY)
   if (restoredLayoutMode) {
     setLayoutMode(restoredLayoutMode)
+  }
+  const restoredOnboarding = readSettingFromInstance(db, SECURITY_ONBOARDING_KEY)
+  if (restoredOnboarding === '1') {
+    setSecurityOnboardingCompleted(true)
   }
   const savedBinary = await persistToIndexedDb(db)
   databaseVersion.value += 1
@@ -831,6 +882,7 @@ export async function wipeDatabase() {
   isDatabaseLocked.value = false
   hasGoogleKeySlot.value = false
   googleKeyEmailHint.value = ''
+  setSecurityOnboardingCompleted(false)
   await del(DB_STORAGE_KEY)
 }
 

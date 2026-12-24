@@ -244,12 +244,14 @@ export async function connectGoogleDrive() {
 
 export async function unlockWithGoogleAccount() {
   syncError.value = ''
+  sessionExpiredModalOpen.value = false
   const token = await requestGoogleAccessToken('')
   const identity = await fetchGoogleDriveUserIdentity(token)
   if (!identity.userId) {
     throw new Error('Não foi possível obter o identificador da sua conta Google.')
   }
   await unlockDatabaseWithGoogleIdentity(identity.userId, identity.email)
+  await checkRemoteDatabaseOnStartup({ forceCheck: true })
 }
 
 export function disconnectGoogleDrive() {

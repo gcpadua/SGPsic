@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount, onMounted } from 'vue'
 import { format, parseISO } from 'date-fns'
 import { useRoute, useRouter } from 'vue-router'
-import { psychologistName } from '../services/database'
+import { isDatabaseLocked, psychologistName } from '../services/database'
 import {
   applyRemoteDatabase,
   cancelFlaggedUpload,
@@ -147,23 +147,23 @@ onBeforeUnmount(() => {
     </div>
   </div>
 
-  <div v-if="sessionExpiredModalOpen" class="modal-overlay">
+  <div v-if="sessionExpiredModalOpen && !isDatabaseLocked" class="modal-overlay">
     <div class="modal-card" @click.stop>
       <div class="card-section-header">
         <span class="material-symbols-outlined">lock_clock</span>
-        <h3>Sessão do Google Drive expirada</h3>
+        <h3>Reconectar ao Google Drive</h3>
       </div>
       <p class="greeting">
-        Sua sessão de sincronização com o Google Drive expirou. Reconecte agora para verificar se o
-        banco de dados foi atualizado em outro dispositivo.
+        Sua sessão do Google Drive expirou. Conecte com o Google para sincronizar seus dados e verificar
+        alterações feitas em outro dispositivo, ou continue acessando localmente sem sincronização por enquanto.
       </p>
       <div class="row-actions modal-footer">
         <button type="button" class="btn-ghost" @click="dismissSessionExpiredModal">
-          Continuar sem sincronizar agora
+          Continuar sem sincronização
         </button>
         <button type="button" class="btn-primary" @click="reconnectAndVerifyDrive">
-          <span class="material-symbols-outlined" style="font-size: 18px">login</span>
-          Reconectar e verificar Google Drive
+          <span class="material-symbols-outlined" style="font-size: 18px">cloud_sync</span>
+          Conectar com Google e sincronizar
         </button>
       </div>
     </div>

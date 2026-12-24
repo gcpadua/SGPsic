@@ -12,7 +12,12 @@ import {
   unlockDatabaseWithPassword,
   wipeDatabase,
 } from '../services/database'
-import { disconnectGoogleDrive, unlockWithGoogleAccount } from '../services/googleDrive'
+import {
+  disconnectGoogleDrive,
+  dismissSessionExpiredModal,
+  isDriveConnected,
+  unlockWithGoogleAccount,
+} from '../services/googleDrive'
 
 const router = useRouter()
 const password = ref('')
@@ -32,6 +37,7 @@ async function handleUnlock() {
   isSubmitting.value = true
   try {
     await unlockDatabaseWithPassword(password.value.trim())
+    dismissSessionExpiredModal()
     await router.push('/')
   } catch (err) {
     errorMessage.value = err?.message || 'Senha incorreta. Tente novamente.'
@@ -75,11 +81,36 @@ async function handleWipeAndReset() {
         <span class="material-symbols-outlined">lock</span>
       </div>
       <h1>Banco de Dados Protegido</h1>
-      <p class="greeting">
-        Digite sua senha de criptografia para desbloquear os dados locais{{
+      <p v-if="hasGoogleKeySlot" class="greeting">
+        Escolha como deseja desbloquear os dados{{
           psychologistName ? ` de ${psychologistName}` : ''
-        }}.
+        }}: conecte com o Google para <strong>desbloquear e sincronizar</strong> com o Google Drive, ou use sua senha para <strong>acessar localmente sem sincronização</strong>.
       </p>
+      <p v-else class="greeting">
+        Digite sua senha de acesso para desbloquear os dados locais{{
+          psychologistName ? ` de ${psychologistName}` : ''
+        }}{{ isDriveConnected ? ' (acesso sem sincronização automática até reconectar ao Google)' : '' }}.
+      </p>
+
+      <div v-if="hasGoogleKeySlot" class="unlock-google-box">
+        <button
+          type="button"
+          class="btn-primary"
+          style="width: 100%"
+          :disabled="isSubmitting"
+          @click="handleGoogleUnlock"
+        >
+          <span class="material-symbols-outlined" style="font-size: 18px">cloud_sync</span>
+          <span>Conectar com Google para desbloquear e sincronizar</span>
+        </button>
+        <small v-if="googleKeyEmailHint" class="unlock-option-hint">
+          Conta vinculada: {{ googleKeyEmailHint }}
+        </small>
+      </div>
+
+      <div v-if="hasGoogleKeySlot" class="unlock-divider">
+        <span>ou acesse sem sincronizar</span>
+      </div>
 
       <form
         method="post"
@@ -101,7 +132,7 @@ async function handleWipeAndReset() {
         </label>
 
         <label>
-          Senha de desbloqueio
+          Senha de acesso
           <div class="password-field-wrapper">
             <input
               v-model="password"
@@ -111,7 +142,7 @@ async function handleWipeAndReset() {
               placeholder="Digite sua senha de criptografia"
               class="input"
               required
-              autofocus
+              :autofocus="!hasGoogleKeySlot"
             />
             <button
               type="button"
@@ -131,21 +162,18 @@ async function handleWipeAndReset() {
           {{ errorMessage }}
         </p>
 
-        <button type="submit" class="btn-primary" :disabled="isSubmitting || !password.trim()">
-          <span class="material-symbols-outlined" style="font-size: 18px">lock_open</span>
-          <span>Desbloquear com senha</span>
-        </button>
-
         <button
-          v-if="hasGoogleKeySlot"
-          type="button"
-          class="btn-ghost"
-          :disabled="isSubmitting"
-          @click="handleGoogleUnlock"
+          type="submit"
+          :class="hasGoogleKeySlot ? 'btn-ghost' : 'btn-primary'"
+          :disabled="isSubmitting || !password.trim()"
         >
-          <span class="material-symbols-outlined" style="font-size: 18px">account_circle</span>
+          <span class="material-symbols-outlined" style="font-size: 18px">lock_open</span>
           <span>
-            Desbloquear com Google{{ googleKeyEmailHint ? ` (${googleKeyEmailHint})` : '' }}
+            {{
+              hasGoogleKeySlot || isDriveConnected
+                ? 'Desbloquear com senha (sem sincronização)'
+                : 'Desbloquear com senha'
+            }}
           </span>
         </button>
       </form>

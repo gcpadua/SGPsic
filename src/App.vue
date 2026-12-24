@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import DriveSyncOverlay from './components/DriveSyncOverlay.vue'
+import SecurityOnboardingModal from './components/SecurityOnboardingModal.vue'
 import MainLayout from './layouts/MainLayout.vue'
 import { databaseVersion, psychologistName } from './services/database'
 
@@ -19,4 +20,5 @@ const useMainLayout = computed(() => {
   </MainLayout>
   <RouterView v-else :key="databaseVersion" />
   <DriveSyncOverlay />
+  <SecurityOnboardingModal />
 </template>
