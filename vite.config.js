@@ -131,6 +131,11 @@ export default defineConfig(({ mode }) => {
   )
   const siteUrl = normalizeSiteUrl(getEnv('VITE_SITE_URL', 'SITE_URL', 'CF_PAGES_URL'))
   const contactEmail = getEnv('VITE_CONTACT_EMAIL', 'CONTACT_EMAIL')
+  const feedbackFormUrl = getEnv('VITE_FEEDBACK_FORM_URL', 'FEEDBACK_FORM_URL')
+  const githubRepoUrl = normalizeSiteUrl(getEnv('VITE_GITHUB_REPO_URL', 'GITHUB_REPO_URL'))
+  const githubIssuesUrl =
+    getEnv('VITE_GITHUB_ISSUES_URL', 'GITHUB_ISSUES_URL') ||
+    (githubRepoUrl ? `${githubRepoUrl}/issues` : '')
 
   return {
     plugins: [
@@ -145,6 +150,9 @@ export default defineConfig(({ mode }) => {
         googleClientId,
         siteUrl,
         contactEmail,
+        feedbackFormUrl,
+        githubRepoUrl,
+        githubIssuesUrl,
       }),
     },
   }

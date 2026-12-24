@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import { format, parseISO } from 'date-fns'
 import { RouterLink, useRouter } from 'vue-router'
+import { APP_ENV } from '../config/env'
 import { generateRecoveryPassword } from '../services/crypto'
 import {
   changeDatabaseEncryptionPassword,
@@ -41,6 +42,9 @@ import {
 } from '../services/googleDrive'
 
 const router = useRouter()
+const feedbackFormUrl = APP_ENV.feedbackFormUrl
+const githubRepoUrl = APP_ENV.githubRepoUrl
+const githubIssuesUrl = APP_ENV.githubIssuesUrl
 const userNameInput = ref(psychologistName.value)
 const defaultSessionInput = ref(defaultSessionValue.value)
 const nameSavedMessage = ref('')
@@ -670,6 +674,48 @@ async function wipeAll() {
             Confirmar exclusão
           </button>
         </div>
+      </div>
+    </section>
+
+    <section v-if="feedbackFormUrl || githubRepoUrl" class="settings-card">
+      <div class="card-section-header">
+        <span class="material-symbols-outlined">feedback</span>
+        <h3>Suporte, Feedback e Código-Fonte</h3>
+      </div>
+      <p class="greeting">
+        Encontrou algum problema, tem alguma dúvida ou gostaria de sugerir uma melhoria? Envie sua mensagem sem precisar de conta técnica.
+      </p>
+      <div class="row-actions">
+        <a
+          v-if="feedbackFormUrl"
+          :href="feedbackFormUrl"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn-primary legal-link"
+        >
+          <span class="material-symbols-outlined" style="font-size: 18px">rate_review</span>
+          Enviar feedback ou relatar erro
+        </a>
+        <a
+          v-if="githubRepoUrl"
+          :href="githubRepoUrl"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn-ghost legal-link"
+        >
+          <span class="material-symbols-outlined" style="font-size: 18px">code</span>
+          Repositório no GitHub
+        </a>
+        <a
+          v-if="githubIssuesUrl"
+          :href="githubIssuesUrl"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn-ghost legal-link"
+        >
+          <span class="material-symbols-outlined" style="font-size: 18px">bug_report</span>
+          Issues no GitHub
+        </a>
       </div>
     </section>
   </section>

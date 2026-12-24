@@ -4,6 +4,9 @@ import { APP_ENV } from '../config/env'
 import { psychologistName } from '../services/database'
 
 const contactEmail = APP_ENV.contactEmail
+const feedbackFormUrl = APP_ENV.feedbackFormUrl
+const githubRepoUrl = APP_ENV.githubRepoUrl
+const githubIssuesUrl = APP_ENV.githubIssuesUrl
 </script>
 
 <template>
@@ -104,33 +107,42 @@ const contactEmail = APP_ENV.contactEmail
       <section class="settings-card">
         <div class="card-section-header">
           <span class="material-symbols-outlined">mail</span>
-          <h3>Contato e Código-Fonte</h3>
+          <h3>Contato, Feedback e Código-Fonte</h3>
         </div>
+        <p v-if="feedbackFormUrl">
+          Para enviar sugestões de melhorias, tirar dúvidas ou relatar erros de forma simples (sem precisar de conta no GitHub), utilize nosso
+          <a
+            :href="feedbackFormUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            formulário de feedback e suporte
+          </a>.
+        </p>
         <p v-if="contactEmail">
           Para dúvidas técnicas, suporte ou questões relacionadas à privacidade e aos Termos de Serviço,
           entre em contato através do e-mail: {{ contactEmail }}.
         </p>
-        <p v-else>
-          Para dúvidas técnicas, suporte ou questões relacionadas à privacidade e aos Termos de Serviço,
-          entre em contato com o administrador responsável por esta instância.
-        </p>
-        <p>
+        <p v-if="githubRepoUrl">
           O código-fonte aberto do projeto está disponível no
           <a
-            href="https://github.com/gcpadua/SGPsic"
+            :href="githubRepoUrl"
             target="_blank"
             rel="noopener noreferrer"
           >
             repositório oficial no GitHub
-          </a>.
-          Para reportar bugs, sugerir melhorias ou contribuir, abra uma issue em
-          <a
-            href="https://github.com/gcpadua/SGPsic/issues"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            github.com/gcpadua/SGPsic/issues
-          </a>.
+          </a><template v-if="githubIssuesUrl">. Para contribuições técnicas ou reporte de bugs, você também pode abrir uma issue em
+            <a
+              :href="githubIssuesUrl"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              GitHub Issues
+            </a></template>.
+        </p>
+        <p v-if="!feedbackFormUrl && !contactEmail && !githubRepoUrl">
+          Para dúvidas técnicas, suporte ou questões relacionadas à privacidade e aos Termos de Serviço,
+          entre em contato com o administrador responsável por esta instância.
         </p>
       </section>
     </div>

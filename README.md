@@ -93,6 +93,9 @@ Supported variables (both `VITE_*` and unprefixed names are accepted by `vite.co
 | `VITE_GOOGLE_SITE_VERIFICATION` | `GOOGLE_SITE_VERIFICATION` | Value injected into `<meta name="google-site-verification" content="..." />` in `index.html`. |
 | `VITE_SITE_URL` | `SITE_URL`, `CF_PAGES_URL` | Canonical production URL (e.g. `https://example.com`) used for `<link rel="canonical">`, `og:url`, `robots.txt`, and `sitemap.xml`. |
 | `VITE_CONTACT_EMAIL` | `CONTACT_EMAIL` | Contact email displayed on `/privacy` and `/tos`. |
+| `VITE_FEEDBACK_FORM_URL` | `FEEDBACK_FORM_URL` | Feedback / bug report form URL (e.g. Google Forms) displayed in Settings, `/privacy`, and `/tos`. |
+| `VITE_GITHUB_REPO_URL` | `GITHUB_REPO_URL` | Public Git repository URL displayed in Settings, `/privacy`, and `/tos`. |
+| `VITE_GITHUB_ISSUES_URL` | `GITHUB_ISSUES_URL` | Optional issues URL override (defaults to `${VITE_GITHUB_REPO_URL}/issues`). |
 
 * To test Google Drive synchronization locally, ensure `http://localhost:5173` is listed under **Authorized JavaScript origins** in your Google Cloud Console OAuth 2.0 Client ID settings.
 * When deploying to production (e.g., Cloudflare Pages), add your production domain to **Authorized JavaScript origins** as well.
