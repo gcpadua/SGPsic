@@ -705,13 +705,18 @@ function collapseParagraph(text) {
     .trim()
 }
 
-function stripTrailingSignature(text, psychologistName = '') {
+function stripClosingArtifacts(text, psychologistName = '') {
   const lines = String(text || '')
     .split('\n')
     .map((line) => line.trim())
     .filter(Boolean)
 
   if (!lines.length) return ''
+
+  // Remove stray session-count fragments occasionally echoed right after {{SESSOES}} (e.g. "1 sessão")
+  while (lines.length > 0 && /^\d+\s+sess(?:ão|ao|ões|oes)[.,:;\-–—\s]*$/i.test(lines[0])) {
+    lines.shift()
+  }
 
   const normalizedPsych = String(psychologistName || '').trim().toLowerCase()
   while (lines.length > 1) {
@@ -732,7 +737,10 @@ function stripTrailingSignature(text, psychologistName = '') {
     break
   }
 
-  return collapseParagraph(lines.join(' '))
+  return collapseParagraph(lines.join(' ')).replace(
+    /^\d+\s+sess(?:ão|ao|ões|oes)[.,:;\-–—\s]+/i,
+    ''
+  )
 }
 
 export function composeHybridMessage(
@@ -755,7 +763,7 @@ export function composeHybridMessage(
 
     const opening = collapseParagraph(beforeRaw)
     const closing = isFinal
-      ? stripTrailingSignature(afterRaw, psychologistName)
+      ? stripClosingArtifacts(afterRaw, psychologistName)
       : collapseParagraph(afterRaw)
 
     return [opening, officialSessionsBlock, closing].filter(Boolean).join('\n')
@@ -775,7 +783,7 @@ export function composeHybridMessage(
 
   if (paragraphs.length >= 2) {
     const opening = collapseParagraph(paragraphs[0])
-    const closing = stripTrailingSignature(paragraphs.slice(1).join('\n'), psychologistName)
+    const closing = stripClosingArtifacts(paragraphs.slice(1).join('\n'), psychologistName)
     return [opening, officialSessionsBlock, closing].filter(Boolean).join('\n')
   }
 
@@ -801,21 +809,23 @@ function buildHybridMessagesPrompt({
   const patientFirstName = getFirstName(patientName)
   const trimmedExtra = String(customInstruction || '').trim()
 
+  const isSingleSession = Number(sessionsCount || 0) === 1
+
   const systemPrompt = [
     'Você redige mensagens curtas e naturais de WhatsApp em português do Brasil para consultório de psicologia.',
     'Regras estritas:',
     '1. Retorne apenas a mensagem pronta, sem aspas, sem markdown e sem explicações.',
     `2. Escreva EXATAMENTE 3 linhas: linha 1 = saudação e frase curta de abertura; linha 2 = apenas ${SESSIONS_MARKER}; linha 3 = uma frase curta de encerramento cordial.`,
     '3. NÃO coloque linhas em branco entre frases e NÃO assine com nome de psicólogo no final.',
-    '4. NÃO invente datas, horários nem valores em reais.',
+    '4. NÃO escreva datas, horários, quantidades de sessões nem valores em reais — o sistema preencherá tudo no marcador.',
   ].join('\n')
 
   const userLines = [
     `Paciente: ${patientFirstName}. Saudação: "${greeting}".`,
     `Estilo: ${tone.instruction}`,
-    includeAmount
-      ? `${SESSIONS_MARKER} terá ${sessionsCount} sessão(ões) e o valor total.`
-      : `${SESSIONS_MARKER} terá ${sessionsCount} sessão(ões).`,
+    `Número: ${isSingleSession ? 'use singular (da nossa sessão)' : 'use plural (das nossas sessões)'}${
+      includeAmount ? ' e considere que o bloco inclui o valor total.' : '.'
+    }`,
   ]
 
   if (trimmedExtra) {
@@ -824,7 +834,9 @@ function buildHybridMessagesPrompt({
 
   userLines.push(
     'Exemplo exato de formato:',
-    `Olá ${patientFirstName}, ${greeting}! Tudo bem? Segue o resumo das nossas sessões:`,
+    isSingleSession
+      ? `Olá ${patientFirstName}, ${greeting}! Tudo bem? Segue o resumo da nossa sessão:`
+      : `Olá ${patientFirstName}, ${greeting}! Tudo bem? Segue o resumo das nossas sessões:`,
     SESSIONS_MARKER,
     'Qualquer dúvida, fico à disposição.'
   )
