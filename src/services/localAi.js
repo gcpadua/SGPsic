@@ -8,52 +8,52 @@ const BACKEND_PREF_KEY = `${STORAGE_PREFIX}backend_pref`
 const TONE_KEY = `${STORAGE_PREFIX}default_tone`
 const INCLUDE_AMOUNT_KEY = `${STORAGE_PREFIX}include_amount`
 
-export const DEFAULT_PRESET_ID = 'qwen25-1.5b-q2_k'
+export const DEFAULT_PRESET_ID = 'qwen25-1.5b-q4_k_m'
 
 export const LOCAL_AI_MODEL_PRESETS = [
   {
-    id: 'qwen25-1.5b-q2_k',
-    label: 'Qwen 2.5 1.5B Instruct (Q2_K · ~753 MB)',
-    shortLabel: 'Qwen 2.5 1.5B · Q2_K',
-    badge: 'Padrão · Mais leve',
+    id: 'qwen25-1.5b-q4_k_m',
+    label: 'Qwen 2.5 1.5B Instruct (Q4_K_M · ~1,12 GB)',
+    shortLabel: 'Qwen 2.5 1.5B · Q4_K_M',
+    badge: 'Padrão · Recomendado',
     description:
-      'Menor download e menor consumo de memória. Recomendado para maior compatibilidade entre dispositivos.',
-    sizeLabel: '~753 MB',
-    approxSizeBytes: 753 * 1024 * 1024,
-    url: 'https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q2_k.gguf',
+      'Melhor equilíbrio entre português natural, fidelidade e velocidade. Evita os erros comuns da versão 2-bit.',
+    sizeLabel: '~1,12 GB',
+    approxSizeBytes: Math.round(1.12 * 1024 * 1024 * 1024),
+    url: 'https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q4_k_m.gguf',
+  },
+  {
+    id: 'qwen25-3b-q4_k_m',
+    label: 'Qwen 2.5 3B Instruct (Q4_K_M · ~1,93 GB)',
+    shortLabel: 'Qwen 2.5 3B · Q4_K_M',
+    badge: 'Alta qualidade PT-BR',
+    description:
+      'Modelo maior com redação bem mais natural em português. Recomendado para computadores com 8 GB+ de RAM ou WebGPU.',
+    sizeLabel: '~1,93 GB',
+    approxSizeBytes: Math.round(1.93 * 1024 * 1024 * 1024),
+    url: 'https://huggingface.co/Qwen/Qwen2.5-3B-Instruct-GGUF/resolve/main/qwen2.5-3b-instruct-q4_k_m.gguf',
   },
   {
     id: 'qwen25-1.5b-q3_k_m',
     label: 'Qwen 2.5 1.5B Instruct (Q3_K_M · ~924 MB)',
     shortLabel: 'Qwen 2.5 1.5B · Q3_K_M',
-    badge: 'Equilibrado',
+    badge: 'Compacto',
     description:
-      'Boa fluidez em português com equilíbrio entre qualidade de texto e tamanho do arquivo.',
+      'Download intermediário com qualidade aceitável para dispositivos com menos memória.',
     sizeLabel: '~924 MB',
     approxSizeBytes: 924 * 1024 * 1024,
     url: 'https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q3_k_m.gguf',
   },
   {
-    id: 'qwen25-1.5b-q4_0',
-    label: 'Qwen 2.5 1.5B Instruct (Q4_0 · ~1,07 GB)',
-    shortLabel: 'Qwen 2.5 1.5B · Q4_0',
-    badge: '4-bit clássico',
+    id: 'qwen25-1.5b-q2_k',
+    label: 'Qwen 2.5 1.5B Instruct (Q2_K · ~753 MB)',
+    shortLabel: 'Qwen 2.5 1.5B · Q2_K',
+    badge: 'Ultra-leve',
     description:
-      'Quantização 4-bit padrão com boa fidelidade de escrita em computadores e notebooks.',
-    sizeLabel: '~1,07 GB',
-    approxSizeBytes: Math.round(1.07 * 1024 * 1024 * 1024),
-    url: 'https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q4_0.gguf',
-  },
-  {
-    id: 'qwen25-1.5b-q4_k_m',
-    label: 'Qwen 2.5 1.5B Instruct (Q4_K_M · ~1,12 GB)',
-    shortLabel: 'Qwen 2.5 1.5B · Q4_K_M',
-    badge: 'Melhor qualidade',
-    description:
-      'Quantização 4-bit de maior precisão para textos mais naturais em português.',
-    sizeLabel: '~1,12 GB',
-    approxSizeBytes: Math.round(1.12 * 1024 * 1024 * 1024),
-    url: 'https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q4_k_m.gguf',
+      'Menor arquivo (2-bit), mas pode inventar palavras ou cometer deslizes de português.',
+    sizeLabel: '~753 MB',
+    approxSizeBytes: 753 * 1024 * 1024,
+    url: 'https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q2_k.gguf',
   },
   {
     id: 'custom',
@@ -146,6 +146,10 @@ export const isCrossOriginIsolatedEnv = ref(
 )
 
 export const engineStatus = ref('idle') // idle | downloading | loading | ready | generating | error
+export const loadingStageLabel = ref('')
+export const generationPhase = ref('idle') // idle | prompting | streaming
+export const promptProgress = ref(0)
+export const stageElapsedSeconds = ref(0)
 export const activeBackend = ref('') // '' | 'webgpu' | 'cpu'
 export const activeThreads = ref(1)
 export const loadedModelUrl = ref('')
@@ -162,6 +166,22 @@ let wllamaModulePromise = null
 let downloadAbortController = null
 let generationAbortController = null
 let pendingLoadPromise = null
+let stageTimerId = null
+
+function startStageTimer() {
+  stopStageTimer()
+  stageElapsedSeconds.value = 0
+  stageTimerId = setInterval(() => {
+    stageElapsedSeconds.value += 1
+  }, 1000)
+}
+
+function stopStageTimer() {
+  if (stageTimerId) {
+    clearInterval(stageTimerId)
+    stageTimerId = null
+  }
+}
 
 export function normalizeGgufUrl(rawUrl) {
   const trimmed = String(rawUrl || '').trim()
@@ -400,6 +420,7 @@ export function abortGeneration() {
 export async function unloadLocalAiModel() {
   abortGeneration()
   cancelModelDownload()
+  stopStageTimer()
 
   if (wllamaInstance && wllamaInstance.isModelLoaded()) {
     try {
@@ -413,6 +434,10 @@ export async function unloadLocalAiModel() {
   activeBackend.value = ''
   activeThreads.value = 1
   tokensPerSecond.value = 0
+  loadingStageLabel.value = ''
+  generationPhase.value = 'idle'
+  promptProgress.value = 0
+  stageElapsedSeconds.value = 0
   if (engineStatus.value !== 'error') {
     engineStatus.value = 'idle'
   }
@@ -534,14 +559,16 @@ export async function ensureConfiguredModelLoaded() {
     await refreshLocalAiCacheInfo()
     engineStatus.value = 'loading'
     downloadProgress.value = 100
+    startStageTimer()
 
     const baseLoadParams = {
-      n_ctx: 2048,
+      n_ctx: 1024,
       reasoning: false,
     }
 
     let usedBackend = 'cpu'
     if (wantWebGpu && instance.isSupportWebGPU()) {
+      loadingStageLabel.value = 'Carregando modelo na memória (WebGPU)...'
       try {
         await instance.loadModel(model, {
           ...baseLoadParams,
@@ -552,6 +579,7 @@ export async function ensureConfiguredModelLoaded() {
         await instance.exit().catch(() => {})
         localAiFallbackNotice.value =
           'WebGPU não pôde ser iniciado neste dispositivo. Alternado automaticamente para CPU (WebAssembly).'
+        loadingStageLabel.value = 'Carregando modelo na memória (CPU WebAssembly)...'
         try {
           await instance.loadModel(model, {
             ...baseLoadParams,
@@ -559,6 +587,8 @@ export async function ensureConfiguredModelLoaded() {
           })
           usedBackend = 'cpu'
         } catch (cpuErr) {
+          stopStageTimer()
+          loadingStageLabel.value = ''
           const msg =
             cpuErr?.message ||
             gpuErr?.message ||
@@ -569,6 +599,7 @@ export async function ensureConfiguredModelLoaded() {
         }
       }
     } else {
+      loadingStageLabel.value = 'Carregando modelo na memória (CPU WebAssembly)...'
       try {
         await instance.loadModel(model, {
           ...baseLoadParams,
@@ -576,6 +607,8 @@ export async function ensureConfiguredModelLoaded() {
         })
         usedBackend = 'cpu'
       } catch (cpuErr) {
+        stopStageTimer()
+        loadingStageLabel.value = ''
         const msg =
           cpuErr?.message || 'Falha ao carregar o modelo na memória do navegador.'
         localAiError.value = msg
@@ -584,6 +617,8 @@ export async function ensureConfiguredModelLoaded() {
       }
     }
 
+    stopStageTimer()
+    loadingStageLabel.value = ''
     loadedModelUrl.value = targetUrl
     activeBackend.value = usedBackend
     activeThreads.value = Math.max(1, Number(instance.getNumThreads() || 1))
@@ -637,12 +672,11 @@ export function buildStandardWhatsappMessage({
 
   const parts = [
     `Olá ${firstOrFullName}, ${greeting}! Segue o resumo das sessões de ${startLabel} a ${endLabel}:`,
-    '',
-    lines.join('\n'),
+    ...lines,
   ]
 
   if (includeAmount) {
-    parts.push('', `Valor total: ${formatCurrency(totalAmount)}`)
+    parts.push(`Valor total: ${formatCurrency(totalAmount)}`)
   }
 
   return parts.join('\n')
@@ -659,45 +693,93 @@ function sanitizeRawLlmText(raw) {
   // Strip wrapping code fences or outer quotes sometimes emitted by small models
   text = text.replace(/^```[\w-]*\s*/i, '').replace(/\s*```$/i, '')
   text = text.replace(/^["“']+|["”']+$/g, '')
-  // Collapse excessive blank lines
-  text = text.replace(/\n{3,}/g, '\n\n')
+  // Strip stray leading punctuation (e.g. "!Olá" from small quantized models)
+  text = text.replace(/^[!¡?¿:;,.\-–—•*#\s]+/, '')
   return text.trim()
 }
 
-export function composeHybridMessage(rawLlmOutput, officialSessionsBlock, { isFinal = false } = {}) {
+function collapseParagraph(text) {
+  return String(text || '')
+    .replace(/\s*\n+\s*/g, ' ')
+    .replace(/\s{2,}/g, ' ')
+    .trim()
+}
+
+function stripTrailingSignature(text, psychologistName = '') {
+  const lines = String(text || '')
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+
+  if (!lines.length) return ''
+
+  const normalizedPsych = String(psychologistName || '').trim().toLowerCase()
+  while (lines.length > 1) {
+    const last = lines[lines.length - 1]
+    const lastLower = last.toLowerCase().replace(/[.,!]+$/, '')
+    const matchesPsychName =
+      normalizedPsych &&
+      (lastLower === normalizedPsych ||
+        lastLower.endsWith(normalizedPsych) ||
+        normalizedPsych.startsWith(lastLower))
+    const isGenericSignoff =
+      /^(atenciosamente|abra[cç]os?|um abra[cç]o|att\.?|cordialmente)[,.:!\s]*$/i.test(last)
+
+    if (matchesPsychName || isGenericSignoff) {
+      lines.pop()
+      continue
+    }
+    break
+  }
+
+  return collapseParagraph(lines.join(' '))
+}
+
+export function composeHybridMessage(
+  rawLlmOutput,
+  officialSessionsBlock,
+  { isFinal = false, psychologistName = '' } = {}
+) {
   const cleaned = sanitizeRawLlmText(rawLlmOutput)
   if (!cleaned) {
     return isFinal ? officialSessionsBlock : ''
   }
 
-  if (MARKER_REGEX.test(cleaned)) {
-    MARKER_REGEX.lastIndex = 0
-    let inserted = false
-    const replaced = cleaned.replace(MARKER_REGEX, () => {
-      if (inserted) return ''
-      inserted = true
-      return `\n\n${officialSessionsBlock}\n\n`
-    })
-    return replaced.replace(/\n{3,}/g, '\n\n').trim()
+  MARKER_REGEX.lastIndex = 0
+  const markerMatch = MARKER_REGEX.exec(cleaned)
+  if (markerMatch) {
+    const beforeRaw = cleaned.slice(0, markerMatch.index)
+    const afterRaw = cleaned
+      .slice(markerMatch.index + markerMatch[0].length)
+      .replace(MARKER_REGEX, '')
+
+    const opening = collapseParagraph(beforeRaw)
+    const closing = isFinal
+      ? stripTrailingSignature(afterRaw, psychologistName)
+      : collapseParagraph(afterRaw)
+
+    return [opening, officialSessionsBlock, closing].filter(Boolean).join('\n')
   }
 
   if (!isFinal) {
     // Avoid flashing partial marker characters like "{{SES" during streaming
-    return cleaned.replace(/\{\{[^}]*$/g, '').trimEnd()
+    return collapseParagraph(cleaned.replace(/\{\{[^}]*$/g, ''))
   }
 
-  // Fallback if a small 2-bit model omitted {{SESSOES}}:
-  // Place the official block cleanly between the opening paragraph and closing paragraph.
+  // Fallback if a small model omitted {{SESSOES}}:
+  // Place the official block cleanly between the first sentence/paragraph and the closing sentence.
   const paragraphs = cleaned
-    .split(/\n{2,}/)
+    .split(/\n+/)
     .map((part) => part.trim())
     .filter(Boolean)
 
   if (paragraphs.length >= 2) {
-    return [paragraphs[0], officialSessionsBlock, ...paragraphs.slice(1)].join('\n\n')
+    const opening = collapseParagraph(paragraphs[0])
+    const closing = stripTrailingSignature(paragraphs.slice(1).join('\n'), psychologistName)
+    return [opening, officialSessionsBlock, closing].filter(Boolean).join('\n')
   }
 
-  return `${cleaned}\n\n${officialSessionsBlock}`
+  return [collapseParagraph(cleaned), officialSessionsBlock].filter(Boolean).join('\n')
 }
 
 function getFirstName(fullName) {
@@ -708,7 +790,6 @@ function getFirstName(fullName) {
 
 function buildHybridMessagesPrompt({
   patientName,
-  psychologistName,
   greeting,
   sessionsCount,
   includeAmount,
@@ -718,41 +799,33 @@ function buildHybridMessagesPrompt({
   const tone =
     WHATSAPP_TONE_PRESETS.find((item) => item.id === toneId) || WHATSAPP_TONE_PRESETS[0]
   const patientFirstName = getFirstName(patientName)
-  const trimmedPsychologist = String(psychologistName || '').trim()
   const trimmedExtra = String(customInstruction || '').trim()
 
   const systemPrompt = [
-    'Você é um assistente de escrita em português do Brasil para psicólogos enviarem mensagens de WhatsApp aos pacientes.',
-    'Regras obrigatórias:',
-    '1. Escreva APENAS a mensagem pronta para enviar no WhatsApp, sem títulos, sem aspas, sem markdown e sem explicações.',
-    `2. Coloque exatamente o marcador ${SESSIONS_MARKER} sozinho em uma linha no meio da mensagem. O sistema substituirá esse marcador automaticamente pela lista oficial de datas e valores.`,
-    '3. NUNCA invente nem escreva datas, horários ou valores em reais — deixe tudo para o marcador.',
-    '4. Escreva 1 frase curta de abertura antes do marcador e 1 frase curta de fechamento cordial depois do marcador.',
-    '5. Mantenha a mensagem natural, ética, educada e breve.',
+    'Você redige mensagens curtas e naturais de WhatsApp em português do Brasil para consultório de psicologia.',
+    'Regras estritas:',
+    '1. Retorne apenas a mensagem pronta, sem aspas, sem markdown e sem explicações.',
+    `2. Escreva EXATAMENTE 3 linhas: linha 1 = saudação e frase curta de abertura; linha 2 = apenas ${SESSIONS_MARKER}; linha 3 = uma frase curta de encerramento cordial.`,
+    '3. NÃO coloque linhas em branco entre frases e NÃO assine com nome de psicólogo no final.',
+    '4. NÃO invente datas, horários nem valores em reais.',
   ].join('\n')
 
   const userLines = [
-    `Escreva uma mensagem de WhatsApp usando a saudação "${greeting}" para o paciente ${patientFirstName}.`,
-    `Estilo desejado: ${tone.instruction}`,
+    `Paciente: ${patientFirstName}. Saudação: "${greeting}".`,
+    `Estilo: ${tone.instruction}`,
     includeAmount
-      ? `O marcador ${SESSIONS_MARKER} conterá o resumo de ${sessionsCount} sessão(ões) e o valor total correspondente.`
-      : `O marcador ${SESSIONS_MARKER} conterá o resumo de ${sessionsCount} sessão(ões) do período.`,
+      ? `${SESSIONS_MARKER} terá ${sessionsCount} sessão(ões) e o valor total.`
+      : `${SESSIONS_MARKER} terá ${sessionsCount} sessão(ões).`,
   ]
 
-  if (trimmedPsychologist) {
-    userLines.push(`Se ficar natural no encerramento, assine brevemente como ${trimmedPsychologist}.`)
-  }
   if (trimmedExtra) {
-    userLines.push(`Observação extra do psicólogo para incluir com naturalidade: ${trimmedExtra}`)
+    userLines.push(`Incluir com naturalidade: ${trimmedExtra}`)
   }
 
   userLines.push(
-    '',
-    'Formato esperado (exemplo de estrutura):',
-    `Olá ${patientFirstName}, ${greeting}! Tudo bem? Segue o resumo das nossas sessões recentes:`,
-    '',
+    'Exemplo exato de formato:',
+    `Olá ${patientFirstName}, ${greeting}! Tudo bem? Segue o resumo das nossas sessões:`,
     SESSIONS_MARKER,
-    '',
     'Qualquer dúvida, fico à disposição.'
   )
 
@@ -787,7 +860,10 @@ export async function generateHybridWhatsappMessage({
   generationAbortController = new AbortController()
   localAiError.value = ''
   tokensPerSecond.value = 0
+  promptProgress.value = 0
+  generationPhase.value = 'prompting'
   engineStatus.value = 'generating'
+  startStageTimer()
 
   const officialBlock = buildOfficialSessionsBlock({
     startLabel,
@@ -799,7 +875,6 @@ export async function generateHybridWhatsappMessage({
 
   const messages = buildHybridMessagesPrompt({
     patientName,
-    psychologistName,
     greeting,
     sessionsCount: sessions.length,
     includeAmount,
@@ -815,23 +890,39 @@ export async function generateHybridWhatsappMessage({
     const stream = await instance.createChatCompletion({
       messages,
       stream: true,
+      return_progress: true,
       abortSignal: generationAbortController.signal,
-      temperature: 0.65,
-      top_p: 0.9,
+      temperature: 0.35,
+      top_p: 0.85,
       top_k: 40,
-      penalty_repeat: 1.1,
-      max_tokens: 180,
+      penalty_repeat: 1.08,
+      max_tokens: 110,
       cache_prompt: true,
     })
 
     for await (const chunk of stream) {
+      if (chunk?.prompt_progress?.total > 0) {
+        const pct = Math.round(
+          (Number(chunk.prompt_progress.processed || 0) / Number(chunk.prompt_progress.total)) *
+            100
+        )
+        promptProgress.value = Math.min(100, Math.max(0, pct))
+      }
+
       const delta = chunk?.choices?.[0]?.delta?.content
       if (delta) {
+        if (generationPhase.value !== 'streaming') {
+          generationPhase.value = 'streaming'
+          promptProgress.value = 100
+        }
         rawAccumulated += delta
         generatedChunks += 1
         if (typeof onPartialMessage === 'function') {
           onPartialMessage(
-            composeHybridMessage(rawAccumulated, officialBlock, { isFinal: false })
+            composeHybridMessage(rawAccumulated, officialBlock, {
+              isFinal: false,
+              psychologistName,
+            })
           )
         }
       }
@@ -845,8 +936,13 @@ export async function generateHybridWhatsappMessage({
       tokensPerSecond.value = Number((generatedChunks / elapsedSec).toFixed(1))
     }
 
-    const finalMessage = composeHybridMessage(rawAccumulated, officialBlock, { isFinal: true })
+    const finalMessage = composeHybridMessage(rawAccumulated, officialBlock, {
+      isFinal: true,
+      psychologistName,
+    })
     engineStatus.value = 'ready'
+    generationPhase.value = 'idle'
+    stopStageTimer()
     return {
       message: finalMessage,
       rawOutput: rawAccumulated,
@@ -858,11 +954,16 @@ export async function generateHybridWhatsappMessage({
       generationAbortController?.signal?.aborted
 
     engineStatus.value = instance.isModelLoaded() ? 'ready' : 'idle'
+    generationPhase.value = 'idle'
+    stopStageTimer()
 
     if (isAborted) {
       if (rawAccumulated.trim()) {
         return {
-          message: composeHybridMessage(rawAccumulated, officialBlock, { isFinal: true }),
+          message: composeHybridMessage(rawAccumulated, officialBlock, {
+            isFinal: true,
+            psychologistName,
+          }),
           rawOutput: rawAccumulated,
           aborted: true,
         }
@@ -875,5 +976,6 @@ export async function generateHybridWhatsappMessage({
     throw new Error(msg)
   } finally {
     generationAbortController = null
+    stopStageTimer()
   }
 }

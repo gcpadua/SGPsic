@@ -24,6 +24,7 @@ import {
   hasWebGpuSupport,
   isConfiguredModelCached,
   isConfiguredModelLoaded,
+  loadingStageLabel,
   localAiError,
   localAiFallbackNotice,
   normalizeGgufUrl,
@@ -34,6 +35,7 @@ import {
   setCustomModelUrl,
   setPreferredBackend,
   setSelectedModelPreset,
+  stageElapsedSeconds,
   totalCachedBytes,
   unloadLocalAiModel,
   webGpuAdapterLabel,
@@ -825,17 +827,20 @@ onMounted(async () => {
         </div>
       </div>
 
-      <div v-if="isAiDownloading || isAiLoading" class="ai-progress-block">
+      <div v-if="isAiDownloading || isAiLoading" class="ai-progress-block" role="status" aria-live="polite">
         <div class="ai-progress-header">
-          <span>
+          <strong>
             {{
               isAiDownloading
                 ? `Baixando modelo... ${downloadProgress}%`
-                : 'Carregando modelo na memória...'
+                : loadingStageLabel || 'Carregando modelo na memória...'
             }}
-          </span>
+          </strong>
           <span v-if="isAiDownloading && downloadTotalBytes > 0">
             {{ formatBytes(downloadLoadedBytes) }} / {{ formatBytes(downloadTotalBytes) }}
+          </span>
+          <span v-else-if="isAiLoading && stageElapsedSeconds > 0">
+            {{ stageElapsedSeconds }}s
           </span>
         </div>
         <div class="ai-progress-track">
@@ -845,6 +850,9 @@ onMounted(async () => {
             :style="{ width: isAiLoading ? '45%' : `${downloadProgress}%` }"
           />
         </div>
+        <p v-if="isAiLoading" class="ai-progress-hint">
+          Na primeira vez (especialmente em CPU), carregar os pesos do modelo na memória pode levar alguns segundos.
+        </p>
       </div>
 
       <p v-if="localAiFallbackNotice" class="greeting ai-fallback-note">
@@ -891,6 +899,16 @@ onMounted(async () => {
         </button>
 
         <button
+          v-else-if="isAiLoading"
+          type="button"
+          class="btn-primary"
+          disabled
+        >
+          <span class="material-symbols-outlined" style="font-size: 18px">hourglass_top</span>
+          Carregando na memória...
+        </button>
+
+        <button
           v-if="isConfiguredModelLoaded && !isAiBusy"
           type="button"
           class="btn-ghost"
@@ -912,7 +930,7 @@ onMounted(async () => {
       </div>
 
       <p class="greeting" style="font-size: 12px">
-        Dica: o modelo fica salvo apenas neste navegador (~753 MB no padrão Q2_K). Em celulares com pouca memória RAM, você pode continuar usando a mensagem padronizada instantânea sem baixar nenhum modelo.
+        Dica: o modelo fica salvo apenas neste navegador (~1,12 GB no padrão Q4_K_M ou ~1,93 GB no Qwen 2.5 3B). Em celulares com pouca memória RAM, você pode continuar usando a mensagem padronizada instantânea sem baixar nenhum modelo.
       </p>
     </section>
 

@@ -22,16 +22,20 @@ import {
   engineStatus,
   formatBytes,
   generateHybridWhatsappMessage,
+  generationPhase,
   hasWebGpuSupport,
   isConfiguredModelCached,
   isConfiguredModelLoaded,
+  loadingStageLabel,
   localAiError,
   localAiFallbackNotice,
   preferredBackend,
+  promptProgress,
   refreshLocalAiCacheInfo,
   selectedPreset,
   setDefaultIncludeAmount,
   setDefaultWhatsappTone,
+  stageElapsedSeconds,
   tokensPerSecond,
 } from '../services/localAi'
 
@@ -97,6 +101,56 @@ const isGenerating = computed(() => engineStatus.value === 'generating')
 const isBusy = computed(
   () => isDownloading.value || isLoadingModel.value || isGenerating.value
 )
+
+const progressBanner = computed(() => {
+  if (isDownloading.value) {
+    return {
+      title: `Baixando modelo para o cache local... ${downloadProgress.value}%`,
+      detail:
+        downloadTotalBytes.value > 0
+          ? `${formatBytes(downloadLoadedBytes.value)} / ${formatBytes(downloadTotalBytes.value)}`
+          : '',
+      hint: 'O arquivo fica salvo neste navegador para reutilização sem baixar de novo.',
+      indeterminate: false,
+      percent: downloadProgress.value,
+    }
+  }
+
+  if (isLoadingModel.value) {
+    return {
+      title: loadingStageLabel.value || 'Carregando modelo na memória do navegador...',
+      detail: stageElapsedSeconds.value > 0 ? `${stageElapsedSeconds.value}s` : '',
+      hint: 'Na primeira vez (especialmente em CPU), o carregamento na memória pode levar alguns segundos.',
+      indeterminate: true,
+      percent: 45,
+    }
+  }
+
+  if (isGenerating.value && generationPhase.value === 'prompting') {
+    const hasPct = promptProgress.value > 0
+    return {
+      title: hasPct
+        ? `Processando pedido na IA... ${promptProgress.value}%`
+        : 'Preparando geração na IA local...',
+      detail: stageElapsedSeconds.value > 0 ? `${stageElapsedSeconds.value}s` : '',
+      hint: 'Aguarde — o texto começará a aparecer logo abaixo em instantes.',
+      indeterminate: !hasPct,
+      percent: hasPct ? promptProgress.value : 45,
+    }
+  }
+
+  if (isGenerating.value) {
+    return {
+      title: 'Escrevendo mensagem...',
+      detail: stageElapsedSeconds.value > 0 ? `${stageElapsedSeconds.value}s` : '',
+      hint: '',
+      indeterminate: true,
+      percent: 45,
+    }
+  }
+
+  return null
+})
 
 const runtimeBadge = computed(() => {
   if (isConfiguredModelLoaded.value) {
@@ -179,6 +233,7 @@ function handleToggleIncludeAmount(event) {
     })
     messageText.value = composeHybridMessage(lastRawAiOutput.value, officialBlock, {
       isFinal: true,
+      psychologistName: props.psychologistName,
     })
     return
   }
@@ -391,26 +446,21 @@ watch(
             />
           </label>
 
-          <div v-if="isDownloading || isLoadingModel" class="ai-progress-block">
+          <div v-if="progressBanner" class="ai-progress-block" role="status" aria-live="polite">
             <div class="ai-progress-header">
-              <span>
-                {{
-                  isDownloading
-                    ? `Baixando modelo para o cache local... ${downloadProgress}%`
-                    : 'Inicializando modelo na memória do navegador...'
-                }}
-              </span>
-              <span v-if="isDownloading && downloadTotalBytes > 0">
-                {{ formatBytes(downloadLoadedBytes) }} / {{ formatBytes(downloadTotalBytes) }}
-              </span>
+              <strong>{{ progressBanner.title }}</strong>
+              <span v-if="progressBanner.detail">{{ progressBanner.detail }}</span>
             </div>
             <div class="ai-progress-track">
               <div
                 class="ai-progress-fill"
-                :class="{ indeterminate: isLoadingModel }"
-                :style="{ width: isLoadingModel ? '45%' : `${downloadProgress}%` }"
+                :class="{ indeterminate: progressBanner.indeterminate }"
+                :style="{ width: progressBanner.indeterminate ? '45%' : `${progressBanner.percent}%` }"
               />
             </div>
+            <p v-if="progressBanner.hint" class="ai-progress-hint">
+              {{ progressBanner.hint }}
+            </p>
           </div>
 
           <p v-if="localAiFallbackNotice" class="greeting ai-fallback-note">
