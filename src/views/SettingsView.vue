@@ -1,9 +1,43 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { format, parseISO } from 'date-fns'
-import { RouterLink, useRouter } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { APP_ENV } from '../config/env'
 import { generateRecoveryPassword } from '../services/crypto'
+import {
+  LOCAL_AI_MODEL_PRESETS,
+  activeBackend,
+  cachedModels,
+  cancelModelDownload,
+  clearLocalAiCache,
+  configuredModelLabel,
+  configuredModelResolution,
+  customModelUrl,
+  detectBrowserAiCapabilities,
+  downloadLoadedBytes,
+  downloadProgress,
+  downloadTotalBytes,
+  engineStatus,
+  ensureConfiguredModelLoaded,
+  formatBytes,
+  hasOpfsSupport,
+  hasWebGpuSupport,
+  isConfiguredModelCached,
+  isConfiguredModelLoaded,
+  localAiError,
+  localAiFallbackNotice,
+  normalizeGgufUrl,
+  preferredBackend,
+  refreshLocalAiCacheInfo,
+  selectedModelPresetId,
+  selectedPreset,
+  setCustomModelUrl,
+  setPreferredBackend,
+  setSelectedModelPreset,
+  totalCachedBytes,
+  unloadLocalAiModel,
+  webGpuAdapterLabel,
+} from '../services/localAi'
 import {
   changeDatabaseEncryptionPassword,
   defaultSessionValue,
@@ -41,6 +75,7 @@ import {
   uploadDatabaseToDrive,
 } from '../services/googleDrive'
 
+const route = useRoute()
 const router = useRouter()
 const feedbackFormUrl = APP_ENV.feedbackFormUrl
 const githubRepoUrl = APP_ENV.githubRepoUrl
@@ -55,6 +90,17 @@ const expectedText = 'APAGAR BANCO DE DADOS'
 const fileInput = ref(null)
 const statusMessage = ref('')
 const errorMessage = ref('')
+
+// Local AI settings state
+const customAiUrlInput = ref(customModelUrl.value)
+const aiSavedMessage = ref('')
+const isAiDownloading = computed(() => engineStatus.value === 'downloading')
+const isAiLoading = computed(() => engineStatus.value === 'loading')
+const isAiGenerating = computed(() => engineStatus.value === 'generating')
+const isAiBusy = computed(
+  () => isAiDownloading.value || isAiLoading.value || isAiGenerating.value
+)
+const customAiUrlPreview = computed(() => normalizeGgufUrl(customAiUrlInput.value))
 
 // Encryption state
 const encryptionPasswordInput = ref('')
@@ -247,6 +293,7 @@ function beginDelete() {
 }
 
 async function wipeAll() {
+  await unloadLocalAiModel()
   await wipeDatabase()
   disconnectGoogleDrive()
   setPsychologistName('')
@@ -256,6 +303,65 @@ async function wipeAll() {
   resetDatabaseInstance()
   await router.push('/')
 }
+
+function handleSelectAiPreset(presetId) {
+  aiSavedMessage.value = ''
+  setSelectedModelPreset(presetId)
+}
+
+function handleSaveCustomAiUrl() {
+  aiSavedMessage.value = ''
+  setCustomModelUrl(customAiUrlInput.value)
+  customAiUrlInput.value = customModelUrl.value
+  if (configuredModelResolution.value.valid) {
+    aiSavedMessage.value = 'URL do modelo personalizado salva.'
+  }
+}
+
+function handleSelectAiBackend(mode) {
+  aiSavedMessage.value = ''
+  setPreferredBackend(mode)
+}
+
+async function handleDownloadOrLoadAiModel() {
+  aiSavedMessage.value = ''
+  if (selectedModelPresetId.value === 'custom') {
+    setCustomModelUrl(customAiUrlInput.value)
+    customAiUrlInput.value = customModelUrl.value
+  }
+  try {
+    await ensureConfiguredModelLoaded()
+    const backendLabel = activeBackend.value === 'webgpu' ? 'WebGPU' : 'CPU (WebAssembly)'
+    aiSavedMessage.value = `Modelo pronto na memória usando ${backendLabel}.`
+  } catch (err) {
+    const isAbort =
+      err?.name === 'AbortError' || err?.message?.toLowerCase().includes('abort')
+    if (isAbort) {
+      aiSavedMessage.value = 'Download cancelado. Você pode continuar depois de onde parou.'
+    }
+  }
+}
+
+async function handleUnloadAiModel() {
+  aiSavedMessage.value = ''
+  await unloadLocalAiModel()
+  aiSavedMessage.value = 'Modelo descarregado da memória (o arquivo continua salvo no cache local).'
+}
+
+async function handleClearAiCache() {
+  aiSavedMessage.value = ''
+  await clearLocalAiCache()
+  aiSavedMessage.value = 'Cache local de modelos limpo com sucesso.'
+}
+
+onMounted(async () => {
+  await detectBrowserAiCapabilities()
+  await refreshLocalAiCacheInfo()
+  if (route.hash === '#local-ai-settings') {
+    const target = document.getElementById('local-ai-settings')
+    target?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+})
 </script>
 
 <template>
@@ -595,6 +701,219 @@ async function wipeAll() {
           </button>
         </template>
       </div>
+    </section>
+
+    <section id="local-ai-settings" class="settings-card">
+      <div class="card-section-header">
+        <span class="material-symbols-outlined">auto_awesome</span>
+        <h3>Assistente de Mensagens WhatsApp (IA Local)</h3>
+      </div>
+      <p class="greeting">
+        Gere mensagens personalizadas e cordiais para enviar no WhatsApp diretamente no seu navegador usando
+        <strong>llama.cpp (WebGPU com fallback para CPU via WebAssembly)</strong>. Nenhum dado de paciente sai do seu dispositivo, e as datas e valores são sempre inseridos automaticamente pelo sistema.
+      </p>
+
+      <div class="ai-badge-row">
+        <span :class="hasWebGpuSupport ? 'status-filled' : 'status-pending'">
+          <span class="material-symbols-outlined" style="font-size: 15px">
+            {{ hasWebGpuSupport ? 'bolt' : 'memory' }}
+          </span>
+          {{
+            hasWebGpuSupport
+              ? `WebGPU disponível${webGpuAdapterLabel ? ` (${webGpuAdapterLabel})` : ''}`
+              : 'WebGPU indisponível · Fallback CPU (WASM)'
+          }}
+        </span>
+
+        <span :class="isConfiguredModelLoaded ? 'status-filled' : isConfiguredModelCached ? 'status-filled' : 'status-pending'">
+          <span class="material-symbols-outlined" style="font-size: 15px">
+            {{ isConfiguredModelLoaded ? 'check_circle' : isConfiguredModelCached ? 'offline_pin' : 'cloud_download' }}
+          </span>
+          {{
+            isConfiguredModelLoaded
+              ? `Carregado (${activeBackend === 'webgpu' ? 'WebGPU' : 'CPU WASM'})`
+              : isConfiguredModelCached
+                ? `Em cache local (${configuredModelLabel})`
+                : `Não baixado (${selectedPreset.sizeLabel})`
+          }}
+        </span>
+
+        <span v-if="cachedModels.length" class="status-filled">
+          <span class="material-symbols-outlined" style="font-size: 15px">hard_drive</span>
+          Cache OPFS: {{ cachedModels.length }} arquivo(s) · {{ formatBytes(totalCachedBytes) }}
+        </span>
+      </div>
+
+      <p v-if="!hasOpfsSupport" class="greeting ai-fallback-note">
+        <span class="material-symbols-outlined" style="font-size: 16px">info</span>
+        Seu navegador não expõe OPFS neste contexto; o download pode não persistir entre sessões.
+      </p>
+
+      <div class="ai-model-grid">
+        <button
+          v-for="preset in LOCAL_AI_MODEL_PRESETS"
+          :key="preset.id"
+          type="button"
+          class="ai-model-option"
+          :class="{ active: selectedModelPresetId === preset.id }"
+          :disabled="isAiBusy"
+          @click="handleSelectAiPreset(preset.id)"
+        >
+          <div class="ai-model-option-top">
+            <strong>{{ preset.shortLabel }}</strong>
+            <span class="ai-model-badge">{{ preset.badge }}</span>
+          </div>
+          <span class="ai-model-size">{{ preset.sizeLabel }}</span>
+          <p class="ai-model-desc">{{ preset.description }}</p>
+        </button>
+      </div>
+
+      <div v-if="selectedModelPresetId === 'custom'" class="form-grid ai-custom-url-box">
+        <label>
+          URL do arquivo GGUF (ex.: link do Hugging Face)
+          <input
+            v-model="customAiUrlInput"
+            type="url"
+            :disabled="isAiBusy"
+            placeholder="https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/blob/main/qwen2.5-1.5b-instruct-q2_k.gguf"
+          />
+        </label>
+        <p
+          v-if="customAiUrlInput.trim() && customAiUrlPreview.valid && customAiUrlPreview.url !== customAiUrlInput.trim()"
+          class="greeting"
+        >
+          Link convertido automaticamente para download direto: <code>{{ customAiUrlPreview.url }}</code>
+        </p>
+        <p v-if="customAiUrlInput.trim() && !customAiUrlPreview.valid" class="error-text">
+          <span class="material-symbols-outlined">error</span>
+          {{ customAiUrlPreview.error }}
+        </p>
+        <div class="row-actions">
+          <button
+            type="button"
+            class="btn-primary btn-sm"
+            :disabled="isAiBusy || !customAiUrlPreview.valid"
+            @click="handleSaveCustomAiUrl"
+          >
+            <span class="material-symbols-outlined" style="font-size: 17px">save</span>
+            Salvar URL do modelo
+          </button>
+        </div>
+      </div>
+
+      <div class="ai-backend-selector">
+        <span class="ai-field-label">Modo de execução:</span>
+        <div class="segmented-group">
+          <button
+            type="button"
+            class="btn-ghost"
+            :class="{ active: preferredBackend === 'auto' }"
+            :disabled="isAiBusy"
+            @click="handleSelectAiBackend('auto')"
+          >
+            Automático (WebGPU → CPU)
+          </button>
+          <button
+            type="button"
+            class="btn-ghost"
+            :class="{ active: preferredBackend === 'cpu' }"
+            :disabled="isAiBusy"
+            @click="handleSelectAiBackend('cpu')"
+          >
+            Forçar CPU (WebAssembly)
+          </button>
+        </div>
+      </div>
+
+      <div v-if="isAiDownloading || isAiLoading" class="ai-progress-block">
+        <div class="ai-progress-header">
+          <span>
+            {{
+              isAiDownloading
+                ? `Baixando modelo... ${downloadProgress}%`
+                : 'Carregando modelo na memória...'
+            }}
+          </span>
+          <span v-if="isAiDownloading && downloadTotalBytes > 0">
+            {{ formatBytes(downloadLoadedBytes) }} / {{ formatBytes(downloadTotalBytes) }}
+          </span>
+        </div>
+        <div class="ai-progress-track">
+          <div
+            class="ai-progress-fill"
+            :class="{ indeterminate: isAiLoading }"
+            :style="{ width: isAiLoading ? '45%' : `${downloadProgress}%` }"
+          />
+        </div>
+      </div>
+
+      <p v-if="localAiFallbackNotice" class="greeting ai-fallback-note">
+        <span class="material-symbols-outlined" style="font-size: 16px">info</span>
+        {{ localAiFallbackNotice }}
+      </p>
+      <p v-if="aiSavedMessage" class="success-text">
+        <span class="material-symbols-outlined">check_circle</span>
+        {{ aiSavedMessage }}
+      </p>
+      <p v-if="localAiError" class="error-text">
+        <span class="material-symbols-outlined">error</span>
+        {{ localAiError }}
+      </p>
+
+      <div class="row-actions">
+        <button
+          v-if="!isAiBusy"
+          type="button"
+          class="btn-primary"
+          :disabled="!configuredModelResolution.valid"
+          @click="handleDownloadOrLoadAiModel"
+        >
+          <span class="material-symbols-outlined" style="font-size: 18px">
+            {{ isConfiguredModelCached ? 'play_arrow' : 'download' }}
+          </span>
+          {{
+            isConfiguredModelLoaded
+              ? 'Recarregar modelo na memória'
+              : isConfiguredModelCached
+                ? 'Carregar modelo em cache'
+                : `Baixar e carregar modelo (${selectedPreset.sizeLabel})`
+          }}
+        </button>
+
+        <button
+          v-else-if="isAiDownloading"
+          type="button"
+          class="btn-ghost btn-danger-tonal"
+          @click="cancelModelDownload"
+        >
+          <span class="material-symbols-outlined" style="font-size: 18px">cancel</span>
+          Cancelar download
+        </button>
+
+        <button
+          v-if="isConfiguredModelLoaded && !isAiBusy"
+          type="button"
+          class="btn-ghost"
+          @click="handleUnloadAiModel"
+        >
+          <span class="material-symbols-outlined" style="font-size: 18px">memory</span>
+          Liberar memória (RAM/VRAM)
+        </button>
+
+        <button
+          v-if="cachedModels.length && !isAiBusy"
+          type="button"
+          class="btn-ghost btn-danger-tonal"
+          @click="handleClearAiCache"
+        >
+          <span class="material-symbols-outlined" style="font-size: 18px">delete_sweep</span>
+          Limpar cache de modelos
+        </button>
+      </div>
+
+      <p class="greeting" style="font-size: 12px">
+        Dica: o modelo fica salvo apenas neste navegador (~753 MB no padrão Q2_K). Em celulares com pouca memória RAM, você pode continuar usando a mensagem padronizada instantânea sem baixar nenhum modelo.
+      </p>
     </section>
 
     <div class="dashboard-summary-grid">

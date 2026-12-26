@@ -3,7 +3,8 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { format, parseISO, subMonths } from 'date-fns'
 import { useRouter } from 'vue-router'
 import * as XLSX from 'xlsx'
-import { executeQuery } from '../services/database'
+import WhatsappMessageModal from '../components/WhatsappMessageModal.vue'
+import { executeQuery, psychologistName } from '../services/database'
 import { formatCurrency } from '../utils/formatters'
 
 const router = useRouter()
@@ -20,6 +21,18 @@ const phoneAlertModal = ref({
   patientId: null,
   patientName: '',
   rawPhone: '',
+})
+
+const whatsappModal = ref({
+  open: false,
+  patientName: '',
+  phoneDisplay: '',
+  resolvedPhone: '',
+  greeting: 'bom dia',
+  startLabel: '',
+  endLabel: '',
+  sessions: [],
+  totalAmount: 0,
 })
 
 const hasActiveRows = computed(() =>
@@ -79,20 +92,6 @@ function resolveWhatsappPhone(rawPhone) {
   return { valid: false, reason: 'no_ddd' }
 }
 
-function buildWhatsappMessageForPatient(row) {
-  const patientSessions = evolutionRows.value.filter(
-    (session) => Number(session.patient_id) === Number(row.id)
-  )
-  const greeting = getDayGreeting()
-  const startLabel = formatFilterDate(startDate.value)
-  const endLabel = formatFilterDate(endDate.value)
-  const lines = patientSessions.map(
-    (session, index) => ` ${index + 1}. ${formatDateTime(session.datetime)}`
-  )
-
-  return `Olá ${row.name}, ${greeting}. Segue As sessões de ${startLabel} a ${endLabel}: \n${lines.join('\n')}`
-}
-
 function handleSendWhatsapp(row) {
   const rawPhone = (row.phone || row.responsible_phone || '').trim()
   const resolved = resolveWhatsappPhone(rawPhone)
@@ -107,9 +106,30 @@ function handleSendWhatsapp(row) {
     return
   }
 
-  const message = buildWhatsappMessageForPatient(row)
-  const whatsappUrl = `https://wa.me/${resolved.phone}?text=${encodeURIComponent(message)}`
-  window.open(whatsappUrl, '_blank', 'noopener,noreferrer')
+  // Only pass administrative fields (never clinical session notes)
+  const patientSessions = evolutionRows.value
+    .filter((session) => Number(session.patient_id) === Number(row.id))
+    .map((session) => ({
+      id: session.id,
+      formattedDateTime: formatDateTime(session.datetime),
+      statusLabel: formatStatusLabel(session.status),
+    }))
+
+  whatsappModal.value = {
+    open: true,
+    patientName: row.name,
+    phoneDisplay: rawPhone,
+    resolvedPhone: resolved.phone,
+    greeting: getDayGreeting(),
+    startLabel: formatFilterDate(startDate.value),
+    endLabel: formatFilterDate(endDate.value),
+    sessions: patientSessions,
+    totalAmount: Number(row.total_amount || 0),
+  }
+}
+
+function closeWhatsappModal() {
+  whatsappModal.value.open = false
 }
 
 function closePhoneAlertModal() {
@@ -439,6 +459,20 @@ onMounted(async () => {
         <p>Nenhum registro de evolução encontrado para o período selecionado.</p>
       </div>
     </div>
+
+    <WhatsappMessageModal
+      :open="whatsappModal.open"
+      :patient-name="whatsappModal.patientName"
+      :phone-display="whatsappModal.phoneDisplay"
+      :resolved-phone="whatsappModal.resolvedPhone"
+      :greeting="whatsappModal.greeting"
+      :start-label="whatsappModal.startLabel"
+      :end-label="whatsappModal.endLabel"
+      :sessions="whatsappModal.sessions"
+      :total-amount="whatsappModal.totalAmount"
+      :psychologist-name="psychologistName"
+      @close="closeWhatsappModal"
+    />
 
     <div v-if="phoneAlertModal.open" class="modal-overlay" @click="closePhoneAlertModal">
       <div class="modal-card" @click.stop>

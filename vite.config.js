@@ -171,6 +171,12 @@ export default defineConfig(({ mode }) => {
         builtAt,
       }),
     ],
+    optimizeDeps: {
+      exclude: ['@wllama/wllama'],
+    },
+    worker: {
+      format: 'es',
+    },
     define: {
       __SGPSIC_ENV__: JSON.stringify({
         googleClientId,

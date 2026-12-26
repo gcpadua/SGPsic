@@ -2081,3 +2081,361 @@ label {
 .app-shell.is-mobile .records-meta-stack {
   gap: 6px;
 }
+
+/* Local AI & WhatsApp Composer Modal */
+.whatsapp-modal-card {
+  width: min(720px, 100%);
+}
+
+.whatsapp-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.whatsapp-modal-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: transparent;
+  color: var(--md-sys-color-on-surface-variant);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.whatsapp-modal-close:hover {
+  background: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-on-surface);
+}
+
+.whatsapp-recipient-meta {
+  margin-top: 2px;
+  font-size: 13px;
+}
+
+.whatsapp-modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.whatsapp-options-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: var(--md-sys-shape-corner-md);
+  background: var(--md-sys-color-surface-container-low);
+  border: 1px solid var(--md-sys-color-outline-variant);
+}
+
+label.whatsapp-amount-toggle {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--md-sys-color-on-surface);
+  cursor: pointer;
+}
+
+label.whatsapp-amount-toggle input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  flex-shrink: 0;
+  accent-color: var(--md-sys-color-primary);
+  cursor: pointer;
+}
+
+.ai-assistant-box {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--md-sys-shape-corner-lg);
+  background: var(--md-sys-color-surface-container-low);
+  border: 1px solid var(--md-sys-color-primary-container);
+}
+
+.ai-assistant-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ai-status-pill {
+  font-size: 12px;
+}
+
+.ai-privacy-note {
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.ai-field-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.ai-tone-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ai-tone-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ai-tone-chip {
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-corner-full);
+}
+
+.ai-tone-chip.active {
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+  border-color: var(--md-sys-color-primary);
+  font-weight: 500;
+}
+
+.ai-extra-input-label {
+  font-size: 13px;
+}
+
+.ai-progress-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ai-progress-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.ai-progress-track {
+  width: 100%;
+  height: 8px;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-surface-container-highest);
+  overflow: hidden;
+}
+
+.ai-progress-fill {
+  height: 100%;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-primary);
+  transition: width 0.2s ease;
+}
+
+.ai-progress-fill.indeterminate {
+  animation: ai-progress-indeterminate 1.4s ease-in-out infinite;
+}
+
+@keyframes ai-progress-indeterminate {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(250%);
+  }
+}
+
+.ai-fallback-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--md-sys-color-on-warning-container);
+  background: var(--md-sys-color-warning-container);
+  padding: 8px 12px;
+  border-radius: var(--md-sys-shape-corner-sm);
+}
+
+.ai-action-row {
+  flex-wrap: wrap;
+}
+
+.whatsapp-editor-label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.whatsapp-editor-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.whatsapp-char-count {
+  white-space: nowrap;
+  flex-shrink: 0;
+  font-size: 12px;
+}
+
+.whatsapp-message-textarea {
+  width: 100%;
+  min-height: 170px;
+  resize: vertical;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+}
+
+.modal-footer.whatsapp-modal-footer {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+/* Settings Local AI Card */
+.ai-badge-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ai-model-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+}
+
+.ai-model-option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  gap: 6px;
+  padding: 12px 14px;
+  border-radius: var(--md-sys-shape-corner-lg);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  background: var(--md-sys-color-surface-container-low);
+  color: var(--md-sys-color-on-surface);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.ai-model-option:hover:not(:disabled) {
+  border-color: var(--md-sys-color-primary);
+  background: var(--md-sys-color-surface);
+}
+
+.ai-model-option.active {
+  border-color: var(--md-sys-color-primary);
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+  box-shadow: 0 0 0 1px var(--md-sys-color-primary);
+}
+
+.ai-model-option:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.ai-model-option-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 14px;
+}
+
+.ai-model-badge {
+  font-size: 11px;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-surface);
+  color: var(--md-sys-color-primary);
+  border: 1px solid var(--md-sys-color-outline-variant);
+}
+
+.ai-model-option.active .ai-model-badge {
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+  border-color: var(--md-sys-color-primary);
+}
+
+.ai-model-size {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.ai-model-option.active .ai-model-size,
+.ai-model-option.active .ai-model-desc {
+  color: var(--md-sys-color-on-primary-container);
+}
+
+.ai-model-desc {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.ai-custom-url-box {
+  padding: 12px 14px;
+  border-radius: var(--md-sys-shape-corner-md);
+  background: var(--md-sys-color-surface-container-low);
+  border: 1px solid var(--md-sys-color-outline-variant);
+}
+
+.ai-backend-selector {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.app-shell.is-mobile .whatsapp-modal-card {
+  width: 100%;
+  padding: 16px;
+  border-radius: var(--md-sys-shape-corner-xl);
+}
+
+.app-shell.is-mobile .ai-assistant-box {
+  padding: 12px;
+}
+
+.app-shell.is-mobile .modal-footer.whatsapp-modal-footer {
+  flex-direction: column-reverse;
+  align-items: stretch;
+}
+
+.app-shell.is-mobile .modal-footer.whatsapp-modal-footer .row-actions {
+  justify-content: flex-end;
+  width: 100%;
+}
+
+.app-shell.is-mobile .ai-model-grid {
+  grid-template-columns: minmax(0, 1fr);
+}

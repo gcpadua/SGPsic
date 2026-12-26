@@ -9,6 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@wllama/wllama": "^4.1.0",
     "bootstrap-vue-next": "^1.1.0",
     "date-fns": "^4.4.0",
     "idb-keyval": "^6.3.0",
